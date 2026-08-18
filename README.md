@@ -48,9 +48,13 @@ Send the old GUID and `usbvideo.sys` answers `ERROR_SET_NOT_FOUND` (1170) — th
 
 ## Usage
 
+The PowerShell script is the recommended entry point — see [Smart App Control](#smart-app-control) for why a self-built `.exe` may refuse to start on Windows 11.
+
 ### Interactive console
 
-Run `C922Led.exe` with no arguments:
+```powershell
+.\c922-led.ps1
+```
 
 ```
   +--------------------------------------------+
@@ -75,17 +79,47 @@ Run `C922Led.exe` with no arguments:
 
 ### One-shot
 
-```bat
-C922Led.exe off
-C922Led.exe auto
-C922Led.exe status
+```powershell
+.\c922-led.ps1 -Mode Off
+.\c922-led.ps1 -Mode Auto
+.\c922-led.ps1 -Mode Status
 ```
 
-Exit codes: `0` success, `1` camera not found, `2` camera rejected the write, `3` bad argument.
+Exit codes: `0` success, `1` camera not found, `2` camera rejected the write.
+
+To put it on your desktop, make a shortcut to:
+
+```
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\path\to\c922-led.ps1"
+```
 
 ---
 
-## Building
+## Smart App Control
+
+On Windows 11, [Smart App Control](https://support.microsoft.com/en-us/topic/what-is-smart-app-control-285ea03d-fa88-4495-bf75-c251c8e4446a) blocks executables it cannot attribute to a trusted publisher. A `C922Led.exe` you built yourself has no code-signing certificate, so SAC refuses to run it:
+
+> We blocked C922Led.exe because we could not verify its publisher to confirm it was safe to run.
+
+**Use `c922-led.ps1` instead.** `powershell.exe` is signed by Microsoft, so the script runs normally. It is the same code — both issue the same `IOCTL_KS_PROPERTY` calls — only the file Windows is asked to execute differs.
+
+**Do not turn Smart App Control off to work around this.** SAC cannot be re-enabled once disabled; the only way back is a clean Windows reinstall. It is not a reasonable trade for a small utility, and the script path works without touching it.
+
+Signing the binary is not a practical fix either: SAC wants a commercial code-signing certificate plus established cloud reputation. A self-signed certificate does not satisfy it.
+
+To check your own state:
+
+```powershell
+(Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy').VerifiedAndReputablePolicyState
+```
+
+`0` = off, `1` = enforced, `2` = evaluation mode.
+
+---
+
+## Building the optional executable
+
+The `.exe` is only worth building if Smart App Control is off or in evaluation mode on your machine. It behaves identically to the script.
 
 No release binary is published here — build it yourself in one command. No SDK needed: this compiles with the C# compiler that ships inside .NET Framework, present on every Windows install.
 
@@ -103,7 +137,11 @@ Or directly:
 
 ## Important caveat
 
-**The setting is volatile.** It resets to `Auto` whenever the camera is unplugged or the machine reboots. That's the camera's firmware, not a bug here — the same is true of `v4l2-ctl` on Linux. Re-run the tool after a reboot, or wire it to a Scheduled Task triggered at logon.
+**The setting is volatile.** It resets to `Auto` whenever the camera is unplugged, the machine reboots, or the machine resumes from sleep — the USB device is re-enumerated and the firmware returns to its default. Resume-from-S3 resetting the mode was confirmed by observation.
+
+That's the camera's firmware, not a bug here — the same is true of `v4l2-ctl` on Linux. Re-run the tool afterwards, or wire it to a Scheduled Task triggered at logon.
+
+A corollary worth stating plainly: with the LED off you lose the hardware indicator that the camera is live. Windows still shows a camera icon in the system tray while the camera is in use, and **Settings → Privacy & security → Camera → Recent activity** lists which apps used it and when.
 
 ---
 
