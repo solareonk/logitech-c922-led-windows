@@ -1,8 +1,43 @@
-# Logitech C922 LED Control for Windows
+<h1 align="center">Logitech C922 LED Control for Windows</h1>
+
+<p align="center">
+  <img alt="Windows 10 | 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-%230078D4.svg?style=for-the-badge">
+  <img alt="PowerShell" src="https://img.shields.io/badge/PowerShell-%235391FE.svg?style=for-the-badge">
+  <img alt="C#" src="https://img.shields.io/badge/C%23-%23239120.svg?style=for-the-badge">
+  <img alt=".NET Framework" src="https://img.shields.io/badge/.NET-%235C2D91.svg?style=for-the-badge&logo=.net&logoColor=white">
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/solareonk/logitech-c922-led-windows?style=for-the-badge"></a>
+</p>
+
+<p align="center">
+  <img alt="No admin" src="https://img.shields.io/badge/no%20admin-required-%232EA043.svg?style=flat-square">
+  <img alt="No driver" src="https://img.shields.io/badge/no%20driver-replacement-%232EA043.svg?style=flat-square">
+  <img alt="No registry" src="https://img.shields.io/badge/no%20registry-edits-%232EA043.svg?style=flat-square">
+</p>
 
 Turn the activity LED on a **Logitech C922 Pro Stream Webcam** off (or on, or blinking) on Windows — no admin rights, no registry edits, no driver replacement, no tape over the lens.
 
 Every guide you'll find online for this uses values that **do not work on the C922**. This repo has the correct ones, verified by observation, plus the tools used to find them so you can do the same for any other UVC webcam.
+
+## Quick start
+
+```powershell
+.\c922-led.ps1 -Mode Off
+```
+
+That's it. Run `.\c922-led.ps1` with no arguments for an interactive console. The setting resets when the camera is unplugged or the PC sleeps or reboots; see [Important caveat](#important-caveat).
+
+## Contents
+
+- [The problem](#the-problem)
+- [The values](#the-values-c922-pro-stream-webcam-vid_046d--pid_085c)
+- [Usage](#usage)
+- [Smart App Control](#smart-app-control)
+- [Building the optional executable](#building-the-optional-executable)
+- [Important caveat](#important-caveat)
+- [How it works](#how-it-works)
+- [Finding the values for a different camera](#finding-the-values-for-a-different-camera)
+- [Other extension units found on the C922](#other-extension-units-found-on-the-c922)
+- [Verified on](#verified-on)
 
 ---
 
